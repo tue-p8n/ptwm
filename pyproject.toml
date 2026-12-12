@@ -49,10 +49,10 @@ webdataset = ["webdataset>=0.2"]
 ext-dev = ["blake3>=0.4", "wasmtime>=26", "zstandard>=0.22"]
 
 [project.urls]
-Homepage = "https://tensor-compress.github.io/ptwm/"
-Documentation = "https://tensor-compress.github.io/ptwm/"
-Repository = "https://github.com/tensor-compress/ptwm"
-Issues = "https://github.com/tensor-compress/ptwm/issues"
+Homepage = "https://tue-p8n.github.io/ptwm/"
+Documentation = "https://tue-p8n.github.io/ptwm/"
+Repository = "https://github.com/tue-p8n/ptwm"
+Issues = "https://github.com/tue-p8n/ptwm/issues"
 
 [build-system]
 requires = ["maturin>=1.7,<2.0"]
@@ -249,19 +249,6 @@ convention = "numpy"
   "E501",    # aligned table-format print lines run long by design
   "EM",      # inline error-message strings are fine in manual harnesses
   "PLC0415", # deferred ptwm imports keep import cost out of arg parsing
-]
-"docs/site/scripts/**" = [
-  "T201",
-  "D",
-  "ANN",
-  "E501",
-  "F",
-  "PIE",
-  "PLC",
-  "PLW",
-  "PLR0911",
-  "RET504",
-  "SIM103",
 ]
 "docs/benchmarks/**" = [
   "T201",    # print is the output mechanism for benchmark scripts

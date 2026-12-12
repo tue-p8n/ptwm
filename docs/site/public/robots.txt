@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://tensor-compress.github.io/ptwm/sitemap.xml

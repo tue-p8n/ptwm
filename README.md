@@ -3,8 +3,8 @@
 [![PyPI](https://img.shields.io/pypi/v/ptwm.svg)](https://pypi.org/project/ptwm/)
 [![Python](https://img.shields.io/pypi/pyversions/ptwm.svg)](https://pypi.org/project/ptwm/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/tensor-compress/ptwm/actions/workflows/python-tests.yml/badge.svg)](https://github.com/tensor-compress/ptwm/actions/workflows/python-tests.yml)
-[![Docs](https://github.com/tensor-compress/ptwm/actions/workflows/docs.yml/badge.svg)](https://github.com/tensor-compress/ptwm/actions/workflows/docs.yml)
+[![CI](https://github.com/tue-p8n/ptwm/actions/workflows/python-tests.yml/badge.svg)](https://github.com/tue-p8n/ptwm/actions/workflows/python-tests.yml)
+[![Docs](https://github.com/tue-p8n/ptwm/actions/workflows/docs.yml/badge.svg)](https://github.com/tue-p8n/ptwm/actions/workflows/docs.yml)
 
 A lossless compression library for PyTorch model weights. PTWM
 exploits the byte-level structure of IEEE 754 floats and the layout of
@@ -17,7 +17,7 @@ random-access lookup, hash-verified payloads, and per-tensor codec
 dispatch.
 
 Full documentation, benchmarks, and the API reference live at
-**[tensor-compress.github.io/ptwm](https://tensor-compress.github.io/ptwm/)**.
+**[tue-p8n.github.io/ptwm](https://tue-p8n.github.io/ptwm/)**.
 
 ## What this library does and does not do
 
@@ -376,8 +376,9 @@ ptwm bench attribute model.bin --leave-one-out --out attr-out/
   preprocessing graph, codec dispatch, extension system, and trust
   model.
 - **`docs/benchmarks/`**: benchmark results and per-feature CSVs.
-- **`docs/site/`**: the Nuxt-based documentation site deployed at
-  [tensor-compress.github.io/ptwm](https://tensor-compress.github.io/ptwm/).
+- **`docs/site/`**: the pages of the documentation site,
+  built with Docyard (`docyard.toml`) and deployed at
+  [tue-p8n.github.io/ptwm](https://tue-p8n.github.io/ptwm/).
 - **`tests/`**: the pytest suite.
 - **`benchmarks/`**: manual performance and validation harnesses.
 - **`scripts/`**: small maintenance/CI utility scripts.

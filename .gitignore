@@ -56,3 +56,7 @@ node_modules/
 # --- Local overrides / logs ---
 *.local.*
 logs/
+
+# Documentation site (docyard)
+.docyard/
+dist-docs/

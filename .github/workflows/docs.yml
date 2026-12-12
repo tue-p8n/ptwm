@@ -5,24 +5,20 @@ on:
     branches: [master]
     paths:
       - 'docs/site/**'
-      - 'docs/benchmarks/**'
+      - 'docs/site-assets/**'
       - 'python/ptwm/**'
       - 'crates/ptwm-core/**'
-      - 'README.md'
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - 'Cargo.lock'
+      - 'docyard.toml'
       - '.github/workflows/docs.yml'
   pull_request:
     paths:
       - 'docs/site/**'
+      - 'docs/site-assets/**'
       - 'python/ptwm/**'
       - 'crates/ptwm-core/**'
-      - 'README.md'
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - 'Cargo.lock'
+      - 'docyard.toml'
       - '.github/workflows/docs.yml'
+  workflow_dispatch:
 
 concurrency:
   group: docs-${{ github.ref }}
@@ -31,74 +27,39 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  NUXT_TELEMETRY_DISABLED: '1'
-  CI: '1'
-  PTWM_DOCGEN_STRICT: '1'
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 45
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      # Standard ad-hoc toolchain (no Nix). Avoids running out of disk on
-      # the GitHub runner: the Nix path requires building a heavy Python
-      # closure (transformers/triton/etc.) from source when no FlakeHub
-      # cache is available, which exceeds the runner's disk budget.
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          version: 9.15.9
-
-      - name: Setup Python
-        uses: actions/setup-python@v7
+          node-version: 24
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-
-      - name: Setup Rust (nightly for rustdoc JSON)
-        uses: dtolnay/rust-toolchain@master
+      # The Python reference is extracted with griffe.
+      - run: pip install griffe
+      # The Rust reference is extracted from rustdoc JSON, which needs a
+      # nightly that writes the format version Docyard reads.
+      - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: nightly-2026-05-14
-          components: rust-src
-
-      - name: Install Python docgen deps
-        run: pip install 'griffe>=1.7.0'
-
-      - name: Install Node deps
-        working-directory: docs/site
-        run: pnpm install --frozen-lockfile
-
-      - name: Run docgen
-        working-directory: docs/site
-        run: pnpm run docgen
-
+          toolchain: nightly-2026-12-06
+      - run: bun add --global docyard@1.0.2
       - name: Build site
-        working-directory: docs/site
-        run: pnpm run generate
-
-      # GitHub Pages' own artifact format (tar, permission-normalized) —
-      # separate from a plain actions/upload-artifact, and consumed
-      # directly by actions/deploy-pages in the deploy job below.
+        run: docyard build
       - name: Upload Pages artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: docs/site/.output/public
+          path: dist-docs
 
-  # Only a push to master publishes. GitHub Pages has no per-PR preview
-  # environment (unlike Cloudflare Pages' branch deploys) — PRs get the
-  # build-verification above but no live preview URL.
+  # Only master publishes; pull requests build the site to check it.
   deploy:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     concurrency:
       group: pages
@@ -109,7 +70,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

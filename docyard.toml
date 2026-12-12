@@ -1,0 +1,25 @@
+# The PTWM documentation site, published at https://tue-p8n.github.io/ptwm.
+# Build it with `docyard build`, edit it with `docyard dev`.
+
+[site]
+title = "PTWM"
+description = "Lossless compression for PyTorch model weights."
+url = "https://tue-p8n.github.io/ptwm"
+repo = "https://github.com/tue-p8n/ptwm"
+content = "docs/site"
+assets = "docs/site-assets"
+favicon = "/favicon.svg"
+logo = { light = "/logo.svg", dark = "/logo-dark.svg", alt = "PTWM" }
+# Kept apart from dist/, where wheels are built.
+output = "dist-docs"
+design = "beacon"
+
+[[api]]
+language = "python"
+src = "python/ptwm"
+source_url = "https://github.com/tue-p8n/ptwm/blob/{rev}/{path}#L{line}"
+
+[[api]]
+language = "rust"
+src = "crates/ptwm-core"
+source_url = "https://github.com/tue-p8n/ptwm/blob/{rev}/{path}#L{line}"

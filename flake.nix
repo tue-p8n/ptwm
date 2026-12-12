@@ -137,7 +137,7 @@
         # Resolve dependency groups against the lockfile. `workspace.deps.all`
         # picks up every optional + dev group declared in `pyproject.toml`
         # ([dev, integration, docs]) — fine for a single Nix-built venv that
-        # serves both the test loop and the docgen pipeline.
+        # serves both the test loop and the API extraction of the docs site.
         pythonEnv = pythonSet.mkVirtualEnv "ptwm-env" workspace.deps.all;
 
         # ── Rust toolchains ────────────────────────────────────────────
@@ -193,15 +193,6 @@
           }/bin/${name}";
         };
 
-        # ── Docs site via pnpm.fetchDeps ───────────────────────────────
-        pnpmDeps = pkgs.pnpm_9.fetchDeps {
-          pname = "ptwm-docs";
-          version = "0.1.0";
-          src = ./docs/site;
-          fetcherVersion = 2;
-          # First build will emit the expected hash — fill it in below.
-          hash = "sha256-t5rjigvy4VKJfGrXb8INUNNeYoshPLINPcR7UBMVAhA=";
-        };
       in {
         devShells.default = pkgs.mkShell {
           name = "ptwm";
@@ -235,6 +226,10 @@
             '';
           };
 
+        # The documentation site is built with Docyard (docyard.toml):
+        # `bunx docyard dev` serves it and `bunx docyard build` writes it to
+        # dist-docs/. Its API reference reads griffe (in pythonEnv) and
+        # rustdoc JSON from a nightly toolchain.
         devShells.docs = pkgs.mkShell {
           name = "ptwm-docs";
 
@@ -246,7 +241,7 @@
             ]
             ++ (with pkgs; [
               nodejs_22
-              pnpm_9
+              bun
             ]);
 
           env = baseEnv;
@@ -302,42 +297,6 @@
             cargo clean
           '';
 
-          docgen =
-            mkApp "ptwm-docgen"
-            (
-              [
-                rustNightly
-                pythonEnv
-              ]
-              ++ (with pkgs; [
-                nodejs_22
-                pnpm_9
-              ])
-            )
-            ''
-              cd docs/site
-              pnpm install --frozen-lockfile
-              pnpm run docgen
-            '';
-
-          docs-serve =
-            mkApp "ptwm-docs-serve"
-            (
-              [
-                rustNightly
-                pythonEnv
-              ]
-              ++ (with pkgs; [
-                nodejs_22
-                pnpm_9
-              ])
-            )
-            ''
-              cd docs/site
-              pnpm install --frozen-lockfile
-              pnpm run docgen
-              pnpm run dev "$@"
-            '';
         };
 
         # ── Buildable artifacts ────────────────────────────────────────
@@ -363,61 +322,6 @@
             nativeBuildInputs = [pkgs.perl];
           };
 
-          # Static documentation site bundle. Output is under
-          # $out/share/doc/ptwm/ (so it can be deployed by copying that
-          # directory to any static host).
-          docs = pkgs.stdenv.mkDerivation (_finalAttrs: {
-            pname = "ptwm-docs";
-            version = "0.1.0";
-            src = ./.;
-
-            nativeBuildInputs = [
-              pkgs.nodejs_22
-              pkgs.pnpm_9.configHook
-              pkgs.rustPlatform.cargoSetupHook
-              pythonEnv
-              rustNightly
-              pkgs.cacert
-              # rustdoc-JSON extraction compiles ptwm-core, which pulls
-              # openssl-src through git2/vendored-openssl. openssl-src's
-              # build script calls `perl`, so it must be on PATH.
-              pkgs.perl
-            ];
-
-            inherit pnpmDeps;
-            pnpmRoot = "docs/site";
-
-            # Vendor Cargo deps for the rustdoc-JSON extraction step
-            # (`scripts/docgen/extract-rust.sh` invokes
-            # `cargo rustdoc --package ptwm-core`).
-            cargoDeps = pkgs.rustPlatform.importCargoLock {
-              lockFile = ./Cargo.lock;
-            };
-
-            # Disable Nuxt telemetry and signal CI so no tool tries to
-            # write to a non-existent TTY during the sandboxed build.
-            NUXT_TELEMETRY_DISABLED = "1";
-            CI = "1";
-            # Treat docgen extraction failures as build failures rather
-            # than soft warnings — we depend on the API pages.
-            PTWM_DOCGEN_STRICT = "1";
-
-            buildPhase = ''
-              runHook preBuild
-              export HOME=$TMPDIR
-              cd docs/site
-              pnpm run docgen
-              pnpm run generate
-              runHook postBuild
-            '';
-
-            installPhase = ''
-              runHook preInstall
-              mkdir -p $out/share/doc/ptwm
-              cp -r .output/public/* $out/share/doc/ptwm/
-              runHook postInstall
-            '';
-          });
         };
 
         treefmt = {
@@ -438,7 +342,7 @@
             # in their own right. Skip every formatter on them.
             global.excludes = [
               "python/ptwm/ext_tooling/_templates/**"
-              "docs/site/content/**"
+              "docs/site/**"
             ];
             formatter = {
               shellcheck.options = [
