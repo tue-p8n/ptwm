@@ -9,7 +9,6 @@ repo = "https://github.com/tue-p8n/ptwm"
 content = "docs/site"
 assets = "docs/site-assets"
 favicon = "/favicon.svg"
-logo = { light = "/logo.svg", dark = "/logo-dark.svg", alt = "PTWM" }
 # Kept apart from dist/, where wheels are built.
 output = "dist-docs"
 design = "beacon"
