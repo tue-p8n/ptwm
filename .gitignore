@@ -61,5 +61,5 @@ logs/
 .docyard/
 dist-docs/
 
-# The P8N design, checked out of tue-p8n/brand (see the workflow).
+# The P8N design, checked out of tue-p8n.github.io (see the workflow).
 .brand/
